@@ -17,7 +17,8 @@ class _LockScreenState extends State<LockScreen> {
     try {
       final ok = await _auth.authenticate(
         localizedReason: 'Unlock with fingerprint or Face ID',
-        options: const AuthenticationOptions(biometricOnly: false, stickyAuth: true),
+                biometricOnly: false,
+        persistAcrossBackgrounding: true,
       );
       setState(() { _unlocked = ok; _msg = ok ? 'Unlocked' : 'Failed, try again'; });
     } catch (e) {
