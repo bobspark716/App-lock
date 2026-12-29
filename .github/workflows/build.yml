@@ -1,0 +1,23 @@
+name: Build APK
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+      - run: flutter create applock
+      - run: cp main.dart applock/lib/main.dart
+      - run: cd applock && flutter pub add local_auth
+      - name: Android biometric setup
+        run: |
+          cd applock
+          sed -i 's|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          FILE=$(find android -name MainActivity.kt)
+          sed -i 's/FlutterActivity/FlutterFragmentActivity/g' $FILE
+          cat $FILE
+      - run: cd applock && flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: applock/build/app/outputs/flutter-apk/app-release.apk
